@@ -192,6 +192,7 @@ PRODUCT_PROPERTY_OVERRIDES += \
 PRODUCT_PROPERTY_OVERRIDES += \
     sys.mem.max_hidden_apps=10 \
     ro.config.low_ram=true \
+    persist.sys.force_highendgfx=true \
     dalvik.vm.dex2oat-threads=1 \
     dalvik.vm.dex2oat-Xms=32m \
     dalvik.vm.dex2oat-Xmx=96m \
