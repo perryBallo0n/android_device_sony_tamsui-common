@@ -72,6 +72,7 @@ busybox pkill -f "busybox cat ${BOOTREC_EVENT}"
 
 # unpack the ramdisk image
 busybox cpio -i < ${load_image}
+[ ! -e /sbin/sh ] && /sbin/busybox ln -sf /sbin/busybox /sbin/sh
 
 busybox umount /cache
 busybox umount /proc

@@ -85,8 +85,10 @@ static int write_string (const char *path, const char *value) {
 		return -errno;
 	}
 
-	char buffer[20];
+	char buffer[48];
 	int bytes = snprintf(buffer, sizeof(buffer), "%s\n", value);
+	if (bytes >= (int)sizeof(buffer))
+		bytes = sizeof(buffer) - 1;
 	int written = write (fd, buffer, bytes);
 	close(fd);
 
@@ -143,6 +145,45 @@ static int set_light_buttons (struct light_device_t *dev, struct light_state_t c
 	return 0;
 }
 
+static void set_pmic_channel (int id, int val, int blink, int delayOn, int delayOff) {
+	char cmd[48];
+
+	if (val > 0) {
+		snprintf(cmd, sizeof(cmd), "31 %d 1", id);
+		write_string(LED_CONTROL_FILE, cmd);
+		if (blink) {
+			int on = delayOn;
+			int off = delayOff;
+			if (on < 100) on = 100;
+			if (on > 10000) on = 10000;
+			if (off < 100) off = 100;
+			if (off > 10000) off = 10000;
+			snprintf(cmd, sizeof(cmd), "01 %d 0", id);
+			write_string(LED_CONTROL_FILE, cmd);
+			snprintf(cmd, sizeof(cmd), "07 %d %d %d", id, on, off);
+			write_string(LED_CONTROL_FILE, cmd);
+			snprintf(cmd, sizeof(cmd), "02 %d 1", id);
+			write_string(LED_CONTROL_FILE, cmd);
+		} else {
+			int pwm = (val * 250) / 255;
+			if (pwm < 25) pwm = 25;
+			snprintf(cmd, sizeof(cmd), "02 %d 0", id);
+			write_string(LED_CONTROL_FILE, cmd);
+			snprintf(cmd, sizeof(cmd), "04 %d %d", id, pwm);
+			write_string(LED_CONTROL_FILE, cmd);
+			snprintf(cmd, sizeof(cmd), "01 %d 1", id);
+			write_string(LED_CONTROL_FILE, cmd);
+		}
+	} else {
+		snprintf(cmd, sizeof(cmd), "31 %d 0", id);
+		write_string(LED_CONTROL_FILE, cmd);
+		snprintf(cmd, sizeof(cmd), "02 %d 0", id);
+		write_string(LED_CONTROL_FILE, cmd);
+		snprintf(cmd, sizeof(cmd), "01 %d 0", id);
+		write_string(LED_CONTROL_FILE, cmd);
+	}
+}
+
 static void set_shared_light_locked (struct light_device_t *dev, struct light_state_t *state) {
 	int r, g, b;
 	int err = 0;
@@ -157,26 +198,18 @@ static void set_shared_light_locked (struct light_device_t *dev, struct light_st
 	delayOff = state->flashOffMS;
 
 #ifndef STANDARD_LIGHTS
-	if (state->flashMode != LIGHT_FLASH_NONE) {
-		err = write_string (LED_CONTROL_FILE, RED_LED_BLINK_ON);
-		err = write_string (LED_CONTROL_FILE, GREEN_LED_BLINK_ON);
-		err = write_string (LED_CONTROL_FILE, BLUE_LED_BLINK_ON);
+	int blink = (state->flashMode != LIGHT_FLASH_NONE && delayOn > 0 && delayOff > 0);
+	(void)err;
+	(void)sns;
+	set_pmic_channel(0, r, blink, delayOn, delayOff);
+	if (g > 0) {
+		write_string(LED_CONTROL_FILE, "31 1 1");
+		write_string(LED_CONTROL_FILE, "01 1 1");
 	} else {
-	if (r>0)
-		err = write_string (LED_CONTROL_FILE, RED_LED_ON);
-	else
-		err = write_string (LED_CONTROL_FILE, RED_LED_OFF);
-
-	if (g>0)
-		err = write_string (LED_CONTROL_FILE, GREEN_LED_ON);
-	else
-		err = write_string (LED_CONTROL_FILE, GREEN_LED_OFF);
-
-	if (b>0)
-		err = write_string (LED_CONTROL_FILE, BLUE_LED_ON);
-	else
-		err = write_string (LED_CONTROL_FILE, BLUE_LED_OFF);
+		write_string(LED_CONTROL_FILE, "31 1 0");
+		write_string(LED_CONTROL_FILE, "01 1 0");
 	}
+	set_pmic_channel(2, b, blink, delayOn, delayOff);
 #else
 	if (state->flashMode != LIGHT_FLASH_NONE) {
 //		err = write_string (SNS_LED_FILE_, r);

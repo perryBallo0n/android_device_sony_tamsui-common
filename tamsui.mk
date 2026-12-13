@@ -1,3 +1,9 @@
+# Init & ueventd
+PRODUCT_COPY_FILES += \
+    device/sony/tamsui-common/config/init.sony.rc:root/init.sony.rc \
+    device/sony/tamsui-common/config/ueventd.sony.rc:root/ueventd.sony.rc \
+    device/sony/tamsui-common/config/init.recovery.sony.rc:root/init.recovery.sony.rc
+
 $(call inherit-product, $(SRC_TARGET_DIR)/product/languages_full.mk)
 
 DEVICE_PACKAGE_OVERLAYS += device/sony/tamsui-common/overlay
@@ -5,6 +11,7 @@ DEVICE_PACKAGE_OVERLAYS += device/sony/tamsui-common/overlay
 # Permissions
 PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.camera.flash-autofocus.xml:system/etc/permissions/android.hardware.camera.flash-autofocus.xml \
+    frameworks/native/data/etc/android.hardware.camera.front.xml:system/etc/permissions/android.hardware.camera.front.xml \
     frameworks/native/data/etc/android.hardware.location.gps.xml:system/etc/permissions/android.hardware.location.gps.xml \
     frameworks/native/data/etc/android.hardware.sensor.accelerometer.xml:system/etc/permissions/android.hardware.sensor.accelerometer.xml \
     frameworks/native/data/etc/android.hardware.sensor.compass.xml:system/etc/permissions/android.hardware.sensor.compass.xml \
@@ -15,9 +22,7 @@ PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.usb.accessory.xml:system/etc/permissions/android.hardware.usb.accessory.xml \
     frameworks/native/data/etc/android.hardware.wifi.direct.xml:system/etc/permissions/android.hardware.wifi.direct.xml \
     frameworks/native/data/etc/android.hardware.wifi.xml:system/etc/permissions/android.hardware.wifi.xml \
-    frameworks/native/data/etc/handheld_core_hardware.xml:system/etc/permissions/handheld_core_hardware.xml \
-#    frameworks/native/data/etc/com.stericsson.hardware.fm.receiver.xml:system/etc/permissions/com.stericsson.hardware.fm.receiver.xml \
-    packages/wallpapers/LivePicker/android.software.live_wallpaper.xml:system/etc/permissions/android.software.live_wallpaper.xml
+    frameworks/native/data/etc/handheld_core_hardware.xml:system/etc/permissions/handheld_core_hardware.xml
 
 # GSM fix
 PRODUCT_COPY_FILES += \
@@ -40,10 +45,8 @@ PRODUCT_COPY_FILES += \
 	device/sony/tamsui-common/prebuilt/lib/libgsl.so:system/lib/libgsl.so	\
 	device/sony/tamsui-common/prebuilt/lib/libOpenVG.so:system/lib/libOpenVG.so	\
 	device/sony/tamsui-common/prebuilt/lib/libsc-a2xx.so:system/lib/libsc-a2xx.so	\
-	device/sony/tamsui-common/prebuilt/lib/egl/egl.cfg:system/lib/egl/egl.cfg	\
 	device/sony/tamsui-common/prebuilt/lib/egl/eglsubAndroid.so:system/lib/egl/eglsubAndroid.so	\
 	device/sony/tamsui-common/prebuilt/lib/egl/libEGL_adreno200.so:system/lib/egl/libEGL_adreno200.so	\
-	device/sony/tamsui-common/prebuilt/lib/egl/libGLES_android.so:system/lib/egl/libGLES_android.so	\
 	device/sony/tamsui-common/prebuilt/lib/egl/libGLESv1_CM_adreno200.so:system/lib/egl/libGLESv1_CM_adreno200.so	\
 	device/sony/tamsui-common/prebuilt/lib/egl/libGLESv2_adreno200.so:system/lib/egl/libGLESv2_adreno200.so	\
 	device/sony/tamsui-common/prebuilt/lib/egl/libGLESv2S3D_adreno200.so:system/lib/egl/libGLESv2S3D_adreno200.so	\
@@ -52,7 +55,8 @@ PRODUCT_COPY_FILES += \
 
 # Common Qualcomm scripts
 PRODUCT_COPY_FILES += \
-    device/sony/tamsui-common/config/init.qcom.efs.sync.sh:system/etc/init.qcom.efs.sync.sh
+    device/sony/tamsui-common/config/init.qcom.efs.sync.sh:system/etc/init.qcom.efs.sync.sh \
+    device/sony/tamsui-common/config/mtp_boot_fix.sh:system/bin/mtp_boot_fix.sh
 
 # thermald config
 PRODUCT_COPY_FILES += \
@@ -64,10 +68,8 @@ PRODUCT_PACKAGES += \
     gralloc.msm7x27a \
     hwcomposer.msm7x27a \
     libgenlock \
-    libI420colorconvert \
     libmemalloc \
     liboverlay \
-    libQcomUI \
     libqdutils \
     libtilerenderer \
     memtrack.msm7x27a
@@ -75,8 +77,8 @@ PRODUCT_PACKAGES += \
 # Audio
 PRODUCT_PACKAGES += \
     audio.a2dp.default \
-    audio_policy.msm7x27a \
     audio.primary.msm7x27a \
+    audio.r_submix.default \
     audio_policy.conf \
     libaudioutils
 
@@ -91,29 +93,25 @@ PRODUCT_PACKAGES += \
 
 # Omx
 PRODUCT_PACKAGES += \
-    libdivxdrmdecrypt \
-    libmm-omxcore \
     libOmxCore \
-    libOmxVdec \
-    libOmxVenc \
-    libOmxAacEnc \
-    libOmxAmrEnc \
     libstagefrighthw
 
-# Bluetooth
-PRODUCT_PACKAGES += \
-	libbt-vendor
-	
+# Bluetooth (disabled for Milestone 1)
+
 PRODUCT_COPY_FILES += \
 	device/sony/tamsui-common/config/bt_vendor.conf:system/etc/bluetooth/bt_vendor.conf
 
-# GPS
-PRODUCT_PACKAGES += \
-    gps.msm7x27a
+# GPS (disabled for Milestone 1)
 
 # Light
+# Camera
 PRODUCT_PACKAGES += \
-    lights.msm7x27a
+    camera.msm7x27a
+
+PRODUCT_PACKAGES += \
+    lights.msm7x27a \
+    vibrator.msm7x27a \
+    sensors.msm7x27a
 
 # Misc
 PRODUCT_PACKAGES += \
@@ -123,12 +121,9 @@ PRODUCT_PACKAGES += \
 #PRODUCT_PACKAGES += \
 #    FmRadioReceiver
 
-# Live Wallpapers
+# Static busybox for combinedroot boot.img
 PRODUCT_PACKAGES += \
-    LiveWallpapers \
-    LiveWallpapersPicker \
-    VisualizationWallpapers \
-    librs_jni
+    static_busybox
 
 # Filesystem management tools
 PRODUCT_PACKAGES += \
@@ -153,19 +148,11 @@ PRODUCT_PROPERTY_OVERRIDES += \
 
 # Radio
 PRODUCT_PROPERTY_OVERRIDES += \
-    ro.telephony.ril_class=SonyQualcommRIL7x27a \
+    ro.telephony.ril_class=RIL \
     ro.telephony.ril.v3=skipnullaid \
+    ro.telephony.ril.config=skipnullaid \
     rild.libpath=/system/lib/libril-qc-1.so \
     rild.libargs=-d/dev/smd0 \
-    persist.rild.nitz_plmn= \
-    persist.rild.nitz_long_ons_0= \
-    persist.rild.nitz_long_ons_1= \
-    persist.rild.nitz_long_ons_2= \
-    persist.rild.nitz_long_ons_3= \
-    persist.rild.nitz_short_ons_0= \
-    persist.rild.nitz_short_ons_1= \
-    persist.rild.nitz_short_ons_2= \
-    persist.rild.nitz_short_ons_3= \
     ril.subscription.types=NV,RUIM \
     DEVICE_PROVISIONED=1 \
     keyguard.no_require_sim=1 \
@@ -180,10 +167,13 @@ PRODUCT_PROPERTY_OVERRIDES += \
     ro.opengles.version=131072 \
     com.qc.hardware=true \
     debug.sf.hw=1 \
-    debug.composition.type=mdp
+    debug.composition.type=mdp \
+    debug.gralloc.map_fb_memory=1 \
+    ro.bq.gpu_to_cpu_unsupported=1
 
 ## Reference values from CAF
 PRODUCT_PROPERTY_OVERRIDES += \
+    debug.hwui.render_dirty_regions=false \
     hwui.render_dirty_regions=false \
     ro.max.fling_velocity=4000
 
@@ -200,7 +190,18 @@ PRODUCT_PROPERTY_OVERRIDES += \
     hw.fm.isAnalog=true
 
 PRODUCT_PROPERTY_OVERRIDES += \
-    sys.mem.max_hidden_apps=10
+    sys.mem.max_hidden_apps=10 \
+    ro.config.low_ram=true \
+    dalvik.vm.dex2oat-threads=1 \
+    dalvik.vm.dex2oat-Xms=32m \
+    dalvik.vm.dex2oat-Xmx=96m \
+    dalvik.vm.image-dex2oat-threads=1 \
+    dalvik.vm.image-dex2oat-Xmx=128m \
+    dalvik.vm.dex2oat-filter=space \
+    dalvik.vm.image-dex2oat-filter=space \
+    dalvik.vm.dex2oat-flags=--no-watch-dog \
+    ro.sys.fw.bg_apps_limit=4 \
+    config.disable_atlas=true
 
 # $(call inherit-product, vendor/sony/qcom-common/qcom-common-vendor.mk)
 

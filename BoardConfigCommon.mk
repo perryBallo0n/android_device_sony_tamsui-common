@@ -7,32 +7,29 @@ BOARD_HAS_NO_MISC_PARTITION := true
 # Init
 BOARD_WANTS_EMMC_BOOT := true
 
-# Legacy
-TARGET_QCOM_DISPLAY_VARIANT := legacy
-TARGET_QCOM_AUDIO_VARIANT := legacy
-TARGET_QCOM_MEDIA_VARIANT := legacy
-
 # Platform
 TARGET_BOOTLOADER_BOARD_NAME := tamsui
 TARGET_BOARD_PLATFORM := msm7x27a
 TARGET_BOARD_PLATFORM_GPU := qcom-adreno200
+QCOM_BOARD_PLATFORMS += msm7x27a
+QCOM_HARDWARE_VARIANT := msm7x27a
 
-TARGET_CPU_VARIANT := cortex-a5
-TARGET_ARCH_VARIANT_CPU := cortex-a5
-TARGET_CPU_ABI  := armeabi-v7a
+TARGET_CPU_VARIANT := cortex-a9
+TARGET_ARCH_VARIANT_CPU := cortex-a9
+TARGET_CPU_ABI := armeabi-v7a
 TARGET_CPU_ABI2 := armeabi
 TARGET_ARCH := arm
 TARGET_ARCH_VARIANT := armv7-a-neon
-TARGET_CPU_SMP := true
+TARGET_CPU_SMP := false
 TARGET_CORTEX_CACHE_LINE_32 := true
-TARGET_USE_SPARROW_BIONIC_OPTIMIZATION := true
 
 ARCH_ARM_HAVE_TLS_REGISTER := true
 
 TARGET_GLOBAL_CFLAGS += -mfpu=neon -mfloat-abi=softfp
 TARGET_GLOBAL_CPPFLAGS += -mfpu=neon -mfloat-abi=softfp
+TARGET_RELEASE_CPPFLAGS += -DNEEDS_VECTORIMPL_SYMBOLS
 
-COMMON_GLOBAL_CFLAGS += -DQCOM_HARDWARE -DQCOM_SONY_HARDWARE -DMR0_AUDIO_BLOB -DANCIENT_GL -Wno-sign-compare -Wno-error -Wno-deprecated -Wno-parentheses -Wno-ignored-qualifiers
+COMMON_GLOBAL_CFLAGS += -DQCOM_HARDWARE -DQCOM_BSP_LEGACY -DQCOM_NO_SECURE_PLAYBACK -DUSE_MDP3 -DBOARD_CANT_REALLOCATE_OMX_BUFFERS -DANCIENT_GL
 
 # Kernel information
 TARGET_KERNEL_SOURCE := kernel/sony/msm7x27a
@@ -44,18 +41,24 @@ BOARD_SONY_RAMDISK_ADDRESS := 0x01400000
 
 # Graphics
 USE_OPENGL_RENDERER := true
+BOARD_ADRENO_DECIDE_TEXTURE_TARGET := true
+TARGET_USES_QCOM_BSP := true
+TARGET_DISPLAY_INSECURE_MM_HEAP := true
+TARGET_NO_ADAPTIVE_PLAYBACK := true
+TARGET_DISPLAY_USE_RETIRE_FENCE := true
 TARGET_USES_OVERLAY := false
-TARGET_HAVE_BYPASS  := false
+TARGET_HAVE_BYPASS := false
 TARGET_USES_GENLOCK := true
 TARGET_QCOM_HDMI_OUT := false
 TARGET_USES_ION := true
 TARGET_NO_HW_VSYNC := true
+NUM_FRAMEBUFFER_SURFACE_BUFFERS := 2
 BOARD_EGL_CFG := device/sony/tamsui-common/config/egl.cfg
 
 TARGET_PROVIDES_LIBLIGHT := true
 
-# Workaround for missing symbols in camera
-COMMON_GLOBAL_CFLAGS += -DQCOM_NO_SECURE_PLAYBACK
+# Media
+TARGET_QCOM_LEGACY_OMX := true
 
 # QCOM hardware
 BOARD_USES_QCOM_HARDWARE := true
@@ -80,21 +83,31 @@ TARGET_NEEDS_BLUETOOTH_INIT_DELAY := true
 # Vibrator
 BOARD_HAS_VIBRATOR_IMPLEMENTATION := ../../device/sony/tamsui-common/vibrator/vibrator.c
 
+# ART & Storage
+MALLOC_IMPL := dlmalloc
+WITH_DEXPREOPT := false
+BLOCK_BASED_OTA := false
+
+# SELinux
+include device/qcom/sepolicy/sepolicy.mk
+
 # Custom boot
 TARGET_RECOVERY_PRE_COMMAND := "touch /cache/recovery/boot;sync;"
 BOARD_CUSTOM_BOOTIMG_MK := device/sony/tamsui-common/custombootimg.mk
-TARGET_RELEASETOOL_OTA_FROM_TARGET_SCRIPT := device/sony/tamsui-common/releasetools/semc_ota_from_target_files
-BOARD_CUSTOM_RECOVERY_KEYMAPPING := ../../device/sony/tamsui-common/recovery/recovery-keys.c
+# TARGET_RELEASETOOL_OTA_FROM_TARGET_SCRIPT := device/sony/tamsui-common/releasetools/semc_ota_from_target_files
+# BOARD_CUSTOM_RECOVERY_KEYMAPPING := ../../device/sony/tamsui-common/recovery/recovery-keys.c
 
 BOARD_UMS_LUNFILE := "/sys/devices/platform/msm_hsusb/gadget/lun0/file"
 TARGET_USE_CUSTOM_LUN_FILE_PATH := "/sys/devices/platform/msm_hsusb/gadget/lun0/file"
 
-#Bootanimation
-TARGET_BOOTANIMATION_PRELOAD := true
-TARGET_BOOTANIMATION_TEXTURE_CACHE := true
+# Bootanimation
+TARGET_BOOTANIMATION_PRELOAD := false
+TARGET_BOOTANIMATION_TEXTURE_CACHE := false
 
 # Disable adb RSA security and enable adb root when debug
 ifneq (,$(filter userdebug eng,$(TARGET_BUILD_VARIANT)))
-ADDITIONAL_DEFAULT_PROPERTIES := ro.adb.secure=0	\
-	ro.secure=0
+ADDITIONAL_DEFAULT_PROPERTIES += ro.adb.secure=0 \
+	ro.secure=0 \
+	persist.sys.usb.config=mtp \
+	dalvik.vm.dex2oat-Xmx=96m
 endif
