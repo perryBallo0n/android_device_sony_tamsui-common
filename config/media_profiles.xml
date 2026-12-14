@@ -97,7 +97,7 @@
              bitRate="720000"
              width="640"
              height="480"
-             frameRate = "20"/>
+             frameRate = "15"/>
       <Audio codec="amrnb"
              bitRate="12200"
              sampleRate="8000"
@@ -121,7 +121,7 @@
              bitRate="720000"
              width="640"
              height="480"
-             frameRate = "20"/>
+             frameRate = "15"/>
       <Audio codec="amrnb"
              bitRate="12200"
              sampleRate="8000"
@@ -169,7 +169,7 @@
              bitRate="720000"
              width="640"
              height="480"
-             frameRate = "20"/>
+             frameRate = "15"/>
       <Audio codec="amrnb"
              bitRate="12200"
              sampleRate="8000"
@@ -181,7 +181,7 @@
              bitRate="720000"
              width="640"
              height="480"
-             frameRate = "20"/>
+             frameRate = "15"/>
       <Audio codec="amrnb"
              bitRate="12200"
              sampleRate="8000"
@@ -212,7 +212,7 @@
              bitRate="720000"
              width="640"
              height="480"
-             frameRate = "20"/>
+             frameRate = "15"/>
       <Audio codec="amrnb"
              bitRate="12200"
              sampleRate="8000"
@@ -236,7 +236,7 @@
              bitRate="720000"
              width="640"
              height="480"
-             frameRate = "20"/>
+             frameRate = "15"/>
       <Audio codec="amrnb"
              bitRate="12200"
              sampleRate="8000"
@@ -284,7 +284,7 @@
              bitRate="720000"
              width="640"
              height="480"
-             frameRate = "20"/>
+             frameRate = "15"/>
       <Audio codec="amrnb"
              bitRate="12200"
              sampleRate="8000"
@@ -296,7 +296,7 @@
              bitRate="720000"
              width="640"
              height="480"
-             frameRate = "20"/>
+             frameRate = "15"/>
       <Audio codec="amrnb"
              bitRate="12200"
              sampleRate="8000"
@@ -332,10 +332,10 @@
          or query the capabilities of the codec at all if it is disabled
     -->
   <VideoEncoderCap name="h264" enabled="true"
-      minBitRate="64000" maxBitRate="20000000"
-      minFrameWidth="176" maxFrameWidth="1920"
-      minFrameHeight="144" maxFrameHeight="1088"
-      minFrameRate="1" maxFrameRate="30" />
+      minBitRate="64000" maxBitRate="2000000"
+      minFrameWidth="176" maxFrameWidth="640"
+      minFrameHeight="144" maxFrameHeight="480"
+      minFrameRate="1" maxFrameRate="20" />
 
   <VideoEncoderCap name="h263" enabled="true"
       minBitRate="64000" maxBitRate="2000000"
@@ -344,10 +344,10 @@
       minFrameRate="1" maxFrameRate="30" />
 
   <VideoEncoderCap name="m4v" enabled="true"
-      minBitRate="64000" maxBitRate="20000000"
-      minFrameWidth="176" maxFrameWidth="1920"
-      minFrameHeight="144" maxFrameHeight="1088"
-      minFrameRate="1" maxFrameRate="30" />
+      minBitRate="64000" maxBitRate="2000000"
+      minFrameWidth="176" maxFrameWidth="640"
+      minFrameHeight="144" maxFrameHeight="480"
+      minFrameRate="1" maxFrameRate="20" />
 
   <AudioEncoderCap name="aac" enabled="true"
       minBitRate="8000" maxBitRate="156000"
@@ -364,8 +364,8 @@
       minSampleRate="8000" maxSampleRate="8000"
       minChannels="1" maxChannels="1" />
 
-  <VideoDecoderCap name="wmv" enabled="true"/>
-  <AudioDecoderCap name="wma" enabled="true"/>
+  <VideoDecoderCap name="wmv" enabled="false"/>
+  <AudioDecoderCap name="wma" enabled="false"/>
 
   <VideoEditorCap maxInputFrameWidth="1280" maxInputFrameHeight="720" maxOutputFrameWidth="1280" maxOutputFrameHeight="720" maxPrefetchYUVFrames="3" />
 

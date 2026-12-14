@@ -85,6 +85,9 @@ PRODUCT_PACKAGES += \
 PRODUCT_COPY_FILES += \
     device/sony/tamsui-common/config/media_profiles.xml:system/etc/media_profiles.xml \
     device/sony/tamsui-common/config/media_codecs.xml:system/etc/media_codecs.xml \
+    frameworks/av/media/libstagefright/data/media_codecs_google_audio.xml:system/etc/media_codecs_google_audio.xml \
+    frameworks/av/media/libstagefright/data/media_codecs_google_telephony.xml:system/etc/media_codecs_google_telephony.xml \
+    frameworks/av/media/libstagefright/data/media_codecs_google_video.xml:system/etc/media_codecs_google_video.xml \
     device/sony/tamsui-common/config/AudioFilter.csv:system/etc/AudioFilter.csv
 
 # QCOM Power
@@ -101,7 +104,15 @@ PRODUCT_PACKAGES += \
 PRODUCT_COPY_FILES += \
 	device/sony/tamsui-common/config/bt_vendor.conf:system/etc/bluetooth/bt_vendor.conf
 
-# GPS (disabled for Milestone 1)
+# GPS
+PRODUCT_PACKAGES += \
+    gps.msm7x27a \
+    libloc_api-rpc-qc \
+    libloc_eng \
+    libloc_core \
+    libgps.utils \
+    librpc \
+    libcommondefs
 
 # Light
 # Camera
